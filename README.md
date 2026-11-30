@@ -59,6 +59,13 @@ You set a **goal**, break it into **tasks**, and pick a **reward** you'll give y
 
 Points, currencies, artificial levels and social features are left out for now. Social features are planned for a later release.
 
+## 🖌️ Design files
+
+| | File | What's inside |
+|---|---|---|
+| 🎨 | [**Doozy design file (Figma)**](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy) | Design system (colour and spacing tokens, type styles, components) and MVP screens for mobile and desktop. *Work in progress.* |
+| 🗺️ | [**App plan board (FigJam)**](https://www.figma.com/board/IVAoXOTs2tk2UjvuDXxuNv) | Product plan, screen map and idea mind maps. |
+
 ## 🎨 Design direction
 
 Doozy should be **fun to use**: rounded cards, soft gradients, bouncy check animations and a bit of confetti when you win.
@@ -101,8 +108,8 @@ Doozy speaks **English** 🇬🇧 and **Hungarian** 🇭🇺 from day one.
 ## 🗺️ Roadmap
 
 - [x] Product idea and UI/UX specification
-- [x] Planning board (FigJam)
-- [ ] Visual design in Figma
+- [x] [Planning board (FigJam)](https://www.figma.com/board/IVAoXOTs2tk2UjvuDXxuNv)
+- [ ] Visual design in Figma ([in progress](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy))
 - [ ] Choose the tech stack
 - [ ] MVP: accounts, goals, tasks, dashboard, progress
 - [ ] MVP: streaks, activity calendar, rewards, achievements
