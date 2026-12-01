@@ -26,7 +26,7 @@ You set a **goal**, break it into **tasks**, and pick a **reward** you'll give y
 
 ## 📱 A peek at the future app
 
-> These are early concept mockups, not final designs.
+> Early concept mockups. See [all MVP screens](docs/design/README.md) for the full set.
 
 <p align="center">
   <img src="docs/images/home-dashboard.svg" alt="Home dashboard" width="260">
@@ -63,7 +63,8 @@ Points, currencies, artificial levels and social features are left out for now. 
 
 | | File | What's inside |
 |---|---|---|
-| 🎨 | [**Doozy design file (Figma)**](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy) | Design system (colour and spacing tokens, type styles, components) and MVP screens for mobile and desktop. *Work in progress.* |
+| 🎨 | [**Doozy design file (Figma)**](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy) | Design system: colour and spacing tokens, type styles and the first components. |
+| 📱 | [**Screen designs**](docs/design/README.md) | All MVP screens for mobile and desktop as SVG mockups, built on the same design system. |
 | 🗺️ | [**App plan board (FigJam)**](https://www.figma.com/board/IVAoXOTs2tk2UjvuDXxuNv) | Product plan, screen map and idea mind maps. |
 
 ## 🎨 Design direction
@@ -109,7 +110,7 @@ Doozy speaks **English** 🇬🇧 and **Hungarian** 🇭🇺 from day one.
 
 - [x] Product idea and UI/UX specification
 - [x] [Planning board (FigJam)](https://www.figma.com/board/IVAoXOTs2tk2UjvuDXxuNv)
-- [ ] Visual design in Figma ([in progress](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy))
+- [x] Visual design: [design system in Figma](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy) and [MVP screens](docs/design/README.md)
 - [ ] Choose the tech stack
 - [ ] MVP: accounts, goals, tasks, dashboard, progress
 - [ ] MVP: streaks, activity calendar, rewards, achievements
