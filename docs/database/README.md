@@ -17,7 +17,7 @@ The data model behind the [MVP screens](../design/README.md), written in [DBML](
 
 | Group | Table | Backs which screen |
 |---|---|---|
-| 🟣 Accounts | `users` | Registration, Login, Profile (name, language, theme, week start) |
+| 🟣 Accounts | `users` | Registration, Login, Profile (name, language, theme) |
 | | `notification_settings` | Onboarding preferences, Settings → Notifications |
 | | `auth_sessions` | Login with "Remember me" |
 | | `password_reset_tokens` | "Forgot password?" |
@@ -39,4 +39,5 @@ The data model behind the [MVP screens](../design/README.md), written in [DBML](
 - **Bilingual by design:** built-in categories and achievements store a translation key (`slug`, `code`), never translated text. User-written goal and task names are stored as typed.
 - **Time zones matter:** "today", streaks and reminders use `users.timezone`, and `daily_activity.date` is the user's local date.
 - **`daily_activity` and `streaks` are roll-ups** kept up to date when tasks are completed or reopened, so the dashboard and heatmap stay fast. They can be rebuilt from `tasks` and `task_events`.
+- **Weeks always start on Monday**, so there is no per-user week-start setting.
 - **Social features are out of scope** for the MVP, so there are no friend or sharing tables yet.

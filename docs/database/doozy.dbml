@@ -24,11 +24,6 @@ Enum theme {
   system
 }
 
-Enum week_start {
-  monday
-  sunday
-}
-
 Enum goal_type {
   simple [note: 'One task, one deadline']
   custom [note: 'Many tasks, progress tracking and a reward']
@@ -85,7 +80,6 @@ Table users {
   avatar_url text
   locale locale [not null, default: 'en', note: 'Auto-detected, can be changed in Settings']
   theme theme [not null, default: 'dark']
-  week_starts_on week_start [not null, default: 'monday']
   timezone varchar(64) [not null, default: 'Europe/Budapest', note: 'Needed for "today", streaks and reminders']
   email_verified_at timestamptz
   onboarding_completed_at timestamptz

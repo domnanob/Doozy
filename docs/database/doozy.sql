@@ -1,6 +1,6 @@
 -- SQL dump generated using DBML (dbml.dbdiagram.io)
 -- Database: PostgreSQL
--- Generated at: 2026-12-02T06:56:05.375Z
+-- Generated at: 2026-12-02T07:02:20.102Z
 
 CREATE TYPE "locale" AS ENUM (
   'en',
@@ -11,11 +11,6 @@ CREATE TYPE "theme" AS ENUM (
   'dark',
   'light',
   'system'
-);
-
-CREATE TYPE "week_start" AS ENUM (
-  'monday',
-  'sunday'
 );
 
 CREATE TYPE "goal_type" AS ENUM (
@@ -72,7 +67,6 @@ CREATE TABLE "users" (
   "avatar_url" text,
   "locale" locale NOT NULL DEFAULT 'en',
   "theme" theme NOT NULL DEFAULT 'dark',
-  "week_starts_on" week_start NOT NULL DEFAULT 'monday',
   "timezone" varchar(64) NOT NULL DEFAULT 'Europe/Budapest',
   "email_verified_at" timestamptz,
   "onboarding_completed_at" timestamptz,
