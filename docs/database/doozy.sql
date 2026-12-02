@@ -1,6 +1,6 @@
 -- SQL dump generated using DBML (dbml.dbdiagram.io)
 -- Database: PostgreSQL
--- Generated at: 2026-12-02T06:54:26.413Z
+-- Generated at: 2026-12-02T06:56:05.375Z
 
 CREATE TYPE "locale" AS ENUM (
   'en',

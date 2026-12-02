@@ -133,7 +133,7 @@ Table password_reset_tokens {
 
 Table categories {
   id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [ref: > users.id, note: 'NULL = built-in category shared by everyone']
+  user_id uuid [ref: >? users.id, note: 'NULL = built-in category shared by everyone']
   slug varchar(50) [note: 'Translation key for built-in categories, e.g. health_fitness']
   name varchar(50) [note: 'Only for custom categories (never auto-translated)']
   icon varchar(16) [note: 'Emoji']
@@ -150,7 +150,7 @@ Table categories {
 Table goals {
   id uuid [pk, default: `gen_random_uuid()`]
   user_id uuid [not null, ref: > users.id]
-  category_id uuid [ref: > categories.id]
+  category_id uuid [ref: >? categories.id]
   type goal_type [not null, default: 'custom']
   title varchar(120) [not null]
   icon varchar(16) [note: 'Emoji, e.g. 🏃']
@@ -287,9 +287,9 @@ Table notifications {
   id uuid [pk, default: `gen_random_uuid()`]
   user_id uuid [not null, ref: > users.id]
   type notification_type [not null]
-  goal_id uuid [ref: > goals.id]
-  task_id uuid [ref: > tasks.id]
-  achievement_id uuid [ref: > achievements.id]
+  goal_id uuid [ref: >? goals.id]
+  task_id uuid [ref: >? tasks.id]
+  achievement_id uuid [ref: >? achievements.id]
   payload jsonb [note: 'Values for the localised message template']
   scheduled_for timestamptz [not null]
   sent_at timestamptz
