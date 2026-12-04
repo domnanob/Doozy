@@ -65,6 +65,7 @@ Points, currencies, artificial levels and social features are left out for now. 
 |---|---|---|
 | 🎨 | [**Doozy design file (Figma)**](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy) | Design system: colour and spacing tokens, type styles and the first components. |
 | 📱 | [**Screen designs**](docs/design/README.md) | All MVP screens for mobile and desktop as SVG mockups, built on the same design system. |
+| 🗄️ | [**Database ER diagram**](docs/database/README.md) | MVP data model in DBML, ready to open on dbdiagram.io. |
 | 🗺️ | [**App plan board (FigJam)**](https://www.figma.com/board/IVAoXOTs2tk2UjvuDXxuNv) | Product plan, screen map and idea mind maps. |
 
 ## 🎨 Design direction
