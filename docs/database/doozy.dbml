@@ -32,6 +32,7 @@ Enum goal_type {
 Enum goal_status {
   active
   completed
+  archived
 }
 
 Enum task_priority {
