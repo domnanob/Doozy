@@ -1,0 +1,30 @@
+name: Feature or task
+description: Something to build or set up
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: What should exist when this is done? Link the design screen if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: A checklist of the work.
+      value: |
+        - [ ] 
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How you can tell it works.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: ["API (Laravel)", "App (Expo)", "Infra / CI", "Design"]
