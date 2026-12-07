@@ -22,7 +22,7 @@ class TaskFactory extends Factory
     {
         return [
             'goal_id' => Goal::factory(),
-            'user_id' => DB::table('users')->inRandomOrder()->first()->id,
+            'user_id' => fn (array $attributes) => Goal::find($attributes['goal_id'])->user_id,
             'title' => fake()->sentence(3),
             'notes' => fake()->paragraph(),
             'position' => 1
