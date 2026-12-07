@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('icon', 16)->nullable();
             $table->integer('position')->default(0);
             $table->timestamps();
-            $table->index(['user_id', 'slug'])->unique();
+            $table->index(['user_id', 'slug'])->nullsNotDistinct();
 
         });
     }

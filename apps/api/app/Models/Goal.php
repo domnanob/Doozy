@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['user_id', 'category_id', 'type', 'title', 'icon', 'notes', 'deadline', 'status'])]
+#[Fillable(['user_id', 'category_id', 'type', 'title', 'icon', 'notes', 'deadline', 'status', 'position', 'completed_at', 'archived_at'])]
 class Goal extends Model
 {
     /** @use HasFactory<\Database\Factories\GoalFactory> */
@@ -20,8 +20,12 @@ class Goal extends Model
 
     protected function casts(): array
     {
-        return ['type' => GoalType::class, 'status' => GoalStatus::class,
-                'deadline' => 'date', 'completed_at' => 'datetime', 'archived_at' => 'datetime'];
+        return [
+            'type' => GoalType::class, 
+            'status' => GoalStatus::class,
+            'deadline' => 'date', 
+            'completed_at' => 'datetime', 
+            'archived_at' => 'datetime'];
     }
 
     public function user(): BelongsTo { 
