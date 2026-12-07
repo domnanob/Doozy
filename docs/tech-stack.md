@@ -1,6 +1,6 @@
 # 🧰 Doozy tech stack
 
-Doozy is built as **one TypeScript codebase for Web, iOS and Android**: an Expo app, a small API, and PostgreSQL. This fits a solo developer and matches the [database schema](database/README.md), which was designed for PostgreSQL with its own login tables.
+Doozy is built as **an Expo app for Web, iOS and Android, talking to a Laravel API** in front of PostgreSQL. Both live in this one repository. Laravel was chosen for the backend because it brings login, validation, migrations, queues, scheduling and email out of the box, and because Doozy is a chance to get stronger in Laravel.
 
 ## The stack
 
@@ -11,27 +11,41 @@ Doozy is built as **one TypeScript codebase for Web, iOS and Android**: an Expo 
 | Animation | [Reanimated](https://docs.swmansion.com/react-native-reanimated/), plus a confetti library | Bouncy checkboxes, progress rings, the goal-complete celebration |
 | Data fetching | [TanStack Query](https://tanstack.com/query) | Caching, and instant ticks (optimistic updates) when a task is completed |
 | Translations | [i18next](https://www.i18next.com) with `en.json` and `hu.json`, `Intl` for dates and numbers | Keeps translations out of app code; localised dates and "2 days left" / "2 nap van hátra" |
-| API | [Hono](https://hono.dev) on Node, with [Zod](https://zod.dev) validation | Small and fast; request and response types shared with the app |
-| Database | PostgreSQL with [Drizzle ORM](https://orm.drizzle.team) and its migrations | The DBML schema becomes Drizzle tables almost line for line |
-| Auth | Own email + password login in the API (hashed passwords, refresh tokens) | Uses the `users`, `auth_sessions` and `password_reset_tokens` tables as designed |
-| Tests | [Vitest](https://vitest.dev) for API and shared logic, React Native Testing Library for screens | Covers the easy-to-break rules: streaks, overdue, progress %, time zones |
-| CI | GitHub Actions: type check, lint and tests on every pull request | Nothing reaches `main` without a green build |
-| Hosting | Neon or Supabase for Postgres, Fly.io or Railway for the API, [EAS](https://docs.expo.dev/eas/) for app builds and store submission | Free or cheap tiers until the beta |
-| Local development | Docker Compose for Postgres, pnpm workspaces | One command to start the database; one install for the whole repo |
+| API | [Laravel 13](https://laravel.com/docs/releases) on PHP 8.3+ | Routing, Form Request validation, Eloquent, API Resources for JSON |
+| Auth | [Laravel Sanctum](https://laravel.com/docs/sanctum) API tokens, Laravel's password reset | One token per signed-in device; "Remember me" = a longer token lifetime |
+| Background work | Laravel queues and the task scheduler | Daily nudge, deadline alerts, streak roll-ups, reward unlocking |
+| Email | Laravel Mail (Mailpit locally, a transactional provider such as Postmark or Resend in production) | Email verification and "Forgot password?" |
+| Database | PostgreSQL, schema as [Laravel migrations](https://laravel.com/docs/migrations) | Migrations are written from [`doozy.dbml`](database/doozy.dbml) table by table |
+| API types for the app | [Scramble](https://scramble.dedoc.co) (OpenAPI docs from Laravel code) + [openapi-typescript](https://openapi-ts.dev) | The app gets TypeScript types generated from the API instead of hand-copied ones |
+| Tests | [Pest](https://pestphp.com) for the API, Jest with React Native Testing Library for the app | Covers the easy-to-break rules: streaks, overdue, progress %, time zones |
+| CI | GitHub Actions: Pint + Pest for the API, type check + lint + tests for the app, on every pull request | Nothing reaches `main` without a green build |
+| Hosting | [Laravel Cloud](https://cloud.laravel.com) (or Forge with a small VPS) for the API and PostgreSQL, [EAS](https://docs.expo.dev/eas/) for app builds and store submission | Push-to-deploy for the API; cheap until the beta |
+| Local development | [Laravel Sail](https://laravel.com/docs/sail) (Docker: PHP, PostgreSQL, Mailpit) or [Herd](https://herd.laravel.com), pnpm for the app | One command to start the backend and its database |
 
 ## Repo layout
 
 ```
 doozy/
 ├── apps/
-│   ├── mobile/        # Expo app: Web, iOS and Android
-│   └── api/           # Hono API
+│   ├── mobile/        # Expo app: Web, iOS and Android (TypeScript, pnpm)
+│   └── api/           # Laravel API (PHP, Composer)
 ├── packages/
-│   └── shared/        # Types, Zod schemas, domain rules (progress, streaks)
+│   └── api-types/     # TypeScript types generated from the API's OpenAPI spec
 ├── docs/              # README assets, designs, database schema, this file
-├── docker-compose.yml # Local PostgreSQL
 └── pnpm-workspace.yaml
 ```
+
+The two apps are separate at runtime: the app calls the API over HTTPS and never touches the database. Inside `apps/api`, the usual Laravel structure applies: domain rules (progress, streaks, reward unlocking) live in small service classes under `app/Services`, so they can be tested on their own.
+
+## Auth and the schema
+
+The auth tables in [`doozy.dbml`](database/doozy.dbml) follow Laravel's own shapes, so the framework code works unchanged:
+
+- `users.password` holds the bcrypt hash; models use UUID keys (`HasUuids`).
+- `personal_access_tokens` is Sanctum's table: one row per signed-in device, deleted on sign out.
+- `password_reset_tokens` is Laravel's default table for "Forgot password?".
+
+The app stores its token in secure storage (`expo-secure-store`) on iOS and Android. For the web build, the same token approach is used to keep one code path.
 
 ## Design tokens
 
@@ -46,6 +60,7 @@ The colours from the README become NativeWind theme tokens, so no screen hard-co
 
 Spacing, type styles and the remaining colours come from the [Figma design file](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy).
 
-## Alternative considered: Supabase
+## Alternatives considered
 
-Using Supabase for login and data directly from the app would be faster to start, with no API to host. Its built-in login would replace `users.password_hash`, `auth_sessions` and `password_reset_tokens`, so the schema would change, and business rules (streaks, reward unlocking) would move into database functions or edge functions. We chose our own API to keep the schema as designed and the rules in plain TypeScript. Supabase can still host the PostgreSQL database.
+- **TypeScript API (Hono + Drizzle):** one language and shared types with the app, but login, queues, scheduling and email would be assembled by hand. Laravel covers those out of the box.
+- **Supabase:** fastest start with no API to host, but its built-in login replaces the auth tables and business rules would move into database or edge functions.
