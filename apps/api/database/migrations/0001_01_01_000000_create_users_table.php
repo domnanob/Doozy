@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\Locale;
+use App\Enums\Theme;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -17,7 +19,8 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('password');
             $table->text('avatar_url')->nullable();
-            $table->enum('locale', ['en', 'hu'])->default('en');
+            $table->enum('locale', [Locale::English, Locale::Hungarian])->default(Locale::English);
+            $table->enum('theme', [Theme::Light, Theme::Dark, Theme::System])->default(Theme::Dark);
             $table->string('timezone', 64)->default('Europe/Budapest');
             $table->timestampTz('email_verified_at')->nullable();
             $table->timestampTz('onboarding_completed_at')->nullable();

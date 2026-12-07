@@ -21,9 +21,9 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->date('due_date')->nullable();
             $table->time('due_time')->nullable();
-            $table->enum(TaskPriority::class, [TaskPriority::Low, TaskPriority::Medium, TaskPriority::High])->default(TaskPriority::Medium);
+            $table->enum('priority', [TaskPriority::Low, TaskPriority::Medium, TaskPriority::High])->default(TaskPriority::Medium);
             $table->integer('position')->default(0);
-            $table->enum(TaskStatus::class, [TaskStatus::Todo, TaskStatus::Done])->default(TaskStatus::Todo);
+            $table->enum('status', [TaskStatus::Todo, TaskStatus::Done])->default(TaskStatus::Todo);
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
             $table->softDeletes();

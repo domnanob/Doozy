@@ -22,7 +22,7 @@ return new class extends Migration
         $table->string('icon', 16)->nullable();
         $table->text('notes')->nullable();
         $table->date('deadline')->nullable();
-        $table->enum('status', [GoalStatus::Active, GoalStatus::Completed, GoalStatus::Archived])->default(GoalStatus::Active);    // GoalStatus enum
+        $table->enum('status', [GoalStatus::Active, GoalStatus::Completed])->default(GoalStatus::Active);    // GoalStatus enum
         $table->timestamp('completed_at')->nullable();
         $table->timestamp('archived_at')->nullable();
         $table->timestamps();
