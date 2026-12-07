@@ -66,6 +66,7 @@ Points, currencies, artificial levels and social features are left out for now. 
 | 🎨 | [**Doozy design file (Figma)**](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy) | Design system: colour and spacing tokens, type styles and the first components. |
 | 📱 | [**Screen designs**](docs/design/README.md) | All MVP screens for mobile and desktop as SVG mockups, built on the same design system. |
 | 🗄️ | [**Database ER diagram**](docs/database/README.md) | MVP data model in DBML, ready to open on dbdiagram.io. |
+| 🧰 | [**Tech stack**](docs/tech-stack.md) | Expo app for Web, iOS and Android, Hono API, PostgreSQL with Drizzle. |
 | 🗺️ | [**App plan board (FigJam)**](https://www.figma.com/board/IVAoXOTs2tk2UjvuDXxuNv) | Product plan, screen map and idea mind maps. |
 
 ## 🎨 Design direction
@@ -112,7 +113,7 @@ Doozy speaks **English** 🇬🇧 and **Hungarian** 🇭🇺 from day one.
 - [x] Product idea and UI/UX specification
 - [x] [Planning board (FigJam)](https://www.figma.com/board/IVAoXOTs2tk2UjvuDXxuNv)
 - [x] Visual design: [design system in Figma](https://www.figma.com/design/JUSDBU0ajAdpOzcPEJo4Wy) and [MVP screens](docs/design/README.md)
-- [ ] Choose the tech stack
+- [x] Choose the tech stack: [Expo, Hono and PostgreSQL](docs/tech-stack.md)
 - [ ] MVP: accounts, goals, tasks, dashboard, progress
 - [ ] MVP: streaks, activity calendar, rewards, achievements
 - [ ] English & Hungarian localisation
