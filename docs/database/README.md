@@ -19,8 +19,8 @@ The data model behind the [MVP screens](../design/README.md), written in [DBML](
 |---|---|---|
 | 🟣 Accounts | `users` | Registration, Login, Profile (name, language, theme) |
 | | `notification_settings` | Onboarding preferences, Settings → Notifications |
-| | `auth_sessions` | Login with "Remember me" |
-| | `password_reset_tokens` | "Forgot password?" |
+| | `personal_access_tokens` | Login with "Remember me" (Laravel Sanctum API tokens, one per device) |
+| | `password_reset_tokens` | "Forgot password?" (Laravel default table) |
 | 🟢 Goals & tasks | `categories` | Health and fitness, Education, Finance… (built-in, translatable, or custom) |
 | | `goals` | Goals overview, Goal details, Create goal (simple or custom) |
 | | `tasks` | Today's tasks, Goal details task list, Task details (deadline, priority, order) |
@@ -32,6 +32,8 @@ The data model behind the [MVP screens](../design/README.md), written in [DBML](
 | | `notifications` | Daily nudge, deadline alerts, streak and reward celebrations |
 
 ## Design decisions
+
+- **Laravel-shaped auth tables:** `users.password`, `personal_access_tokens` and `password_reset_tokens` follow Laravel and Sanctum's own migrations, so the framework's login, token and password-reset code works unchanged. Models use UUID keys (`HasUuids`).
 
 - **Derived, not stored:** goal progress %, "days left" and the *Overdue* filter are calculated from `tasks` and `goals.deadline`.
 - **One reward per goal**, optional (`rewards.goal_id` is unique). Its status moves `locked → unlocked → claimed`.

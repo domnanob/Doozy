@@ -75,7 +75,7 @@ Enum notification_type {
 Table users {
   id uuid [pk, default: `gen_random_uuid()`]
   email varchar(255) [not null, unique]
-  password_hash varchar(255) [not null]
+  password varchar(255) [not null, note: 'Bcrypt hash (Laravel default column name)']
   display_name varchar(80) [not null]
   avatar_url text
   locale locale [not null, default: 'en', note: 'Auto-detected, can be changed in Settings']
@@ -99,28 +99,31 @@ Table notification_settings {
   updated_at timestamptz [not null, default: `now()`]
 }
 
-Table auth_sessions {
-  id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [not null, ref: > users.id]
-  refresh_token_hash varchar(255) [not null, unique]
-  remember_me boolean [not null, default: false]
-  user_agent text
-  expires_at timestamptz [not null]
-  revoked_at timestamptz
-  created_at timestamptz [not null, default: `now()`]
+Table personal_access_tokens {
+  id bigint [pk, increment]
+  tokenable_type varchar(255) [not null, note: 'Always App\\Models\\User']
+  tokenable_id uuid [not null, ref: > users.id]
+  name varchar(255) [not null, note: 'Device name, e.g. "iPhone 15"']
+  token varchar(64) [not null, unique, note: 'SHA-256 hash of the token']
+  abilities text
+  last_used_at timestamptz
+  expires_at timestamptz [note: 'Short for a normal login, long with "Remember me"']
+  created_at timestamptz
+  updated_at timestamptz
 
   indexes {
-    user_id
+    (tokenable_type, tokenable_id)
   }
+
+  Note: 'Laravel Sanctum API tokens: one per signed-in device. Sign out deletes the row.'
 }
 
 Table password_reset_tokens {
-  id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [not null, ref: > users.id]
-  token_hash varchar(255) [not null, unique]
-  expires_at timestamptz [not null]
-  used_at timestamptz
-  created_at timestamptz [not null, default: `now()`]
+  email varchar(255) [pk]
+  token varchar(255) [not null, note: 'Hashed']
+  created_at timestamptz
+
+  Note: 'Laravel default table for "Forgot password?"; tokens expire after 60 minutes (config/auth.php)'
 }
 
 // ───────────── Goals & tasks ─────────────
@@ -300,7 +303,7 @@ Table notifications {
 TableGroup accounts [color: #8B5CF6] {
   users
   notification_settings
-  auth_sessions
+  personal_access_tokens
   password_reset_tokens
 }
 
