@@ -60,7 +60,7 @@ In the middle of it all lives your **pet**, a little animal on the Home screen t
 |---|---|---|
 | 🎯 | **Simple & custom goals** | A single task with one deadline, or a bigger goal made of many tasks. |
 | ✅ | **Tasks with deadlines & priority** | Add, edit, reorder and complete tasks; reopen them if needed. |
-| 🏠 | **Home dashboard** | Greeting, daily progress ring, today's tasks, upcoming deadlines and active goals. |
+| 🏠 | **Home with your pet** | Your pet in the middle of the screen, today's tasks as simple check circles, upcoming deadlines and active goals. |
 | 📊 | **Progress tracking** | Completion percentage, progress bars, tasks done and days remaining for every goal. |
 | 🔥 | **Streaks & daily activity** | A calendar heatmap of your activity and a streak counter to keep momentum. |
 | 🐾 | **Your pet** | A little animal on Home that is happy when you keep up with your tasks, and gets sad or sick when you don't. |
@@ -104,17 +104,18 @@ Doozy should be **fun to use**: rounded cards, soft gradients, bouncy check anim
 1. Welcome / Landing
 2. Registration
 3. Login
-4. Onboarding (welcome, preferences, first goal)
-5. Home dashboard
+4. Onboarding (welcome, preferences, first goal, pick your pet)
+5. Home: your pet in the middle, with today's tasks as check circles
 6. Goals overview
-7. Create goal (type → details → tasks → reward → review)
-8. Goal details
+7. Create goal (type → details → tasks → reward → who's in)
+8. Goal details (solo, shared or versus)
 9. Task details / edit task
 10. Activity (calendar, streaks, history)
 11. Rewards
-12. Profile & Settings (language, theme, notifications)
+12. Friends (friend list, invites, dares)
+13. Profile & Settings (language, theme, notifications)
 
-**Navigation:** Home · Goals · Activity · Profile on mobile, with a prominent ➕ create button. Desktop adds Rewards and Settings to the sidebar.
+**Navigation:** Home · Goals · ➕ · Friends · Activity on mobile; Profile opens from your avatar. Desktop adds Rewards and Settings to the sidebar, with the pet card on top.
 
 ## 🌍 Languages
 
