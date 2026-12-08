@@ -22,6 +22,8 @@ Most to-do apps feel like a chore list. **Doozy** feels like a personal achievem
 
 You set a **goal**, break it into **tasks**, and pick a **reward** you'll give yourself when you finish. Every tick of a checkbox fills a progress ring, keeps your streak alive and moves you one step closer to that reward. Small celebrations along the way make progress feel good, without turning your life into a complicated RPG.
 
+In the middle of it all lives your **pet**, a little animal on the Home screen that's happy when you keep up and gets sad (or even sick) when you skip your tasks. And goals don't have to be lonely: do them **together with friends**, race them in a **versus challenge**, or **dare** a friend to finish a goal for a reward you promise.
+
 > **Example:** *Goal:* Run a half marathon · *Tasks:* 10 km run, 15 km long run, buy running shoes… · *Reward:* 🎧 new headphones.
 
 ## 📱 A peek at the future app
@@ -29,7 +31,19 @@ You set a **goal**, break it into **tasks**, and pick a **reward** you'll give y
 > Early concept mockups. See [all MVP screens](docs/design/README.md) for the full set.
 
 <p align="center">
-  <img src="docs/images/home-dashboard.svg" alt="Home dashboard" width="260">
+  <img src="docs/design/mobile/05c-home-pet.svg" alt="Home with Mochi the pet" width="260">
+  &nbsp;
+  <img src="docs/design/mobile/15-shared-goal.svg" alt="Shared goal" width="260">
+  &nbsp;
+  <img src="docs/design/mobile/16-versus.svg" alt="Versus challenge" width="260">
+</p>
+
+<p align="center">
+  <sub><b>Home</b>: your pet in the middle, happy when you keep up · <b>Shared goal</b>: tasks for one friend or everyone, one reward · <b>Versus</b>: same tasks, best one wins</sub>
+</p>
+
+<p align="center">
+  <img src="docs/design/mobile/05e-home-pet-sad.svg" alt="Home when Mochi is sad" width="260">
   &nbsp;
   <img src="docs/images/goal-details.svg" alt="Goal details" width="260">
   &nbsp;
@@ -37,7 +51,7 @@ You set a **goal**, break it into **tasks**, and pick a **reward** you'll give y
 </p>
 
 <p align="center">
-  <sub><b>Home</b>: today's progress and tasks · <b>Goal details</b>: progress ring, tasks, locked reward · <b>Activity</b>: streaks, calendar, achievements</sub>
+  <sub><b>Missed a day?</b> Mochi gets sad, and one task cheers it up · <b>Goal details</b>: progress ring, tasks, locked reward · <b>Activity</b>: streaks, calendar, achievements</sub>
 </p>
 
 ## ✨ Features (MVP)

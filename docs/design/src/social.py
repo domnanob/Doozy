@@ -62,7 +62,7 @@ def pet(cx, cy, s=120, mood='happy', kind='fox'):
         if kind != 'panda': g += '<circle cx="-12.5" cy="-7.5" r="1.6" fill="#fff"/><circle cx="15.5" cy="-7.5" r="1.6" fill="#fff"/>'
     elif mood == 'sad':
         g += f'<circle cx="-14" cy="-4" r="4.2" fill="{eye}"/><circle cx="14" cy="-4" r="4.2" fill="{eye}"/>'
-        g += f'<path d="M-22 -16l10 4M22 -16l-10 4" stroke="{dark if kind!="panda" else ink}" stroke-width="3" stroke-linecap="round"/>'
+        g += f'<path d="M-23 -11l10 -5M23 -11l-10 -5" stroke="{dark if kind!="panda" else ink}" stroke-width="3" stroke-linecap="round"/>'
         g += f'<path d="M-17 2c-3 5-3 8 0 9 3-1 3-4 0-9z" fill="{C["sky"]}"/>'
     else:  # sick
         g += f'<path d="M-20 -4h11M9 -4h11" stroke="{eye}" stroke-width="3.4" stroke-linecap="round"/>'
@@ -161,24 +161,117 @@ b += t(24, 650, 'You can change your pet later in Profile.', 12.5, 600, C['tm'])
 b += btn(24, 690, 342, 'Meet Mochi')
 S['04c-pick-pet'] = phone2(b)
 
-# 05c Home with pet
-b = t(24, 92, 'Good evening! 🌙', 26, 800, C['tp'], head=True) + t(24, 116, 'Monday, 30 November', 14, 600, C['ts'])
-b += av(340, 94, 22, 'B', C['vio'])
-b += f'<rect x="24" y="136" width="342" height="214" rx="28" fill="url(#night)" stroke="{C["border"]}"/>'
-b += f'<circle cx="104" cy="252" r="80" fill="url(#glowg)"/>' + pet(104, 246, 128, 'happy', 'fox')
-b += bubble(186, 156, 164, 84, ['3 of 5 done!', 'Two more and I do', 'a happy dance 💃'], size=13)
-s_, w_ = pill(186, 256, '😄 MOCHI IS HAPPY', C['greenl']); b += s_
-b += t(186, 304, "Today's progress", 12, 700, C['ts']) + t(350, 304, '3 / 5', 12, 800, C['tp'], 'end') + bar(186, 314, 164, 0.6, 'grn', 8)
-b += h(24, 392, "Today's tasks", 20, C['tp'], 'start', 600) + t(366, 392, 'View all', 13, 800, C['viol'], 'end')
-b += task(24, 408, 342, 'Morning 5k run', 'Run a half marathon', '07:00', 'High', True)
-b += r(24, 484, 342, 68, 18, C['surface']) + cb(40, 505, False) + t(80, 513, 'Clean the windows', 15, 700, C['tp'])
-b += t(80, 534, 'Spring cleaning', 12.5, 700, C['viol']) + t(184, 534, '· Everyone', 12.5, 600, C['tm']) + stack(282, 518, ['A', 'M', 'B'], 11)
-b += r(24, 560, 342, 68, 18, C['surface']) + cb(40, 581, False) + t(80, 589, 'Read chapter 4', 15, 700, C['tp'])
-b += t(80, 610, 'Versus Anna', 12.5, 700, C['pink']) + t(162, 610, '· You 4 – 3 Anna', 12.5, 600, C['tm']) + t(350, 600, '⚔️', 18, 400, C['tp'], 'end')
-b += r(24, 640, 342, 104, 22, C['vio'], C['vio'], 1.5, extra='fill-opacity="0.14"') + av(58, 676, 18, 'A', C['pink'])
-b += t(86, 670, 'Anna dared you! 🎯', 15, 800, C['tp']) + t(86, 690, '“Read 12 books” · she promises a new game', 12.5, 600, C['ts'])
-b += r(86, 704, 120, 30, 15, 'url(#vioh)') + t(146, 724, 'See the dare', 13, 800, '#fff', 'middle') + r(214, 704, 84, 30, 15, C['elev']) + t(256, 724, 'Later', 13, 800, C['ts'], 'middle')
+# 05 Home: the pet is the centre of the screen
+def room(w, hh, mood='happy', x0=0, y0=0, floor=None, rx=0):
+    """Mochi's room: wall, window, shelf with trophies, floor and rug. Mood changes the light and the weather."""
+    floor = floor or y0 + hh * 0.66
+    sad = mood in ('sad', 'sick')
+    wall_top, wall_bot = ('#2A2340', '#1B1729') if sad else ('#3B2A63', '#24193F')
+    s = f'<defs><linearGradient id="wall{mood}{w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{wall_top}"/><stop offset="1" stop-color="{wall_bot}"/></linearGradient>'
+    s += f'<linearGradient id="floor{mood}{w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{"#2A2236" if sad else "#4A2F5E"}"/><stop offset="1" stop-color="{"#1A1624" if sad else "#2B1D3D"}"/></linearGradient>'
+    s += f'<clipPath id="rc{mood}{w}"><rect x="{x0}" y="{y0}" width="{w}" height="{hh}" rx="{rx}"/></clipPath></defs><g clip-path="url(#rc{mood}{w})">'
+    s += f'<rect x="{x0}" y="{y0}" width="{w}" height="{hh}" fill="url(#wall{mood}{w})"/>'
+    # wallpaper dots
+    for i in range(int(w // 46) + 1):
+        for j in range(int((floor - y0) // 46)):
+            s += f'<circle cx="{x0 + 23 + i*46 + (j % 2)*23}" cy="{y0 + 30 + j*46}" r="2.2" fill="#fff" fill-opacity="0.05"/>'
+    # window
+    wx, wy, ww, wh = x0 + w - 150, y0 + 80, 112, 120
+    s += r(wx - 6, wy - 6, ww + 12, wh + 12, 18, '#4C3B73' if not sad else '#352C4A')
+    s += r(wx, wy, ww, wh, 14, '#151033' if not sad else '#1A1D2B')
+    if sad:
+        s += f'<ellipse cx="{wx+40}" cy="{wy+34}" rx="34" ry="16" fill="#4B5563"/><ellipse cx="{wx+70}" cy="{wy+30}" rx="28" ry="14" fill="#6B7280"/>'
+        for k in range(9):
+            rx_ = wx + 14 + (k * 13) % (ww - 20); ry_ = wy + 56 + (k * 17) % 50
+            s += f'<line x1="{rx_}" y1="{ry_}" x2="{rx_-4}" y2="{ry_+12}" stroke="{C["sky"]}" stroke-width="2" stroke-linecap="round" stroke-opacity="0.7"/>'
+    else:
+        s += f'<circle cx="{wx+78}" cy="{wy+34}" r="16" fill="{C["gold"]}"/><circle cx="{wx+86}" cy="{wy+28}" r="14" fill="#151033"/>'
+        for (sx, sy) in [(20, 24), (44, 60), (26, 92), (90, 84), (64, 104)]:
+            s += f'<path d="M{wx+sx} {wy+sy-4}l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#fff" fill-opacity="0.85"/>'
+    s += f'<line x1="{wx+ww/2}" y1="{wy}" x2="{wx+ww/2}" y2="{wy+wh}" stroke="#4C3B73" stroke-width="5"/><line x1="{wx}" y1="{wy+wh/2}" x2="{wx+ww}" y2="{wy+wh/2}" stroke="#4C3B73" stroke-width="5"/>'
+    # shelf with trophies (achievements)
+    sx0, sy0 = x0 + 26, y0 + 150
+    s += r(sx0, sy0, 128, 10, 5, '#6B4E9B' if not sad else '#3F3557')
+    s += t(sx0 + 18, sy0 - 4, '🏆', 26) + t(sx0 + 56, sy0 - 4, '👟', 24) + t(sx0 + 92, sy0 - 4, '📗', 24)
+    # lamp glow
+    if not sad: s += f'<circle cx="{x0 + w/2}" cy="{floor - 60}" r="{min(w, 600)*0.45}" fill="url(#glowg)"/>'
+    # floor + rug
+    s += f'<rect x="{x0}" y="{floor}" width="{w}" height="{y0 + hh - floor}" fill="url(#floor{mood}{w})"/>'
+    s += f'<line x1="{x0}" y1="{floor}" x2="{x0+w}" y2="{floor}" stroke="#000" stroke-opacity="0.25" stroke-width="3"/>'
+    s += f'<ellipse cx="{x0 + w/2}" cy="{floor + 46}" rx="{min(w*0.38, 230)}" ry="30" fill="{C["vio"] if not sad else "#3F3557"}" fill-opacity="{0.55 if not sad else 0.6}"/>'
+    s += f'<ellipse cx="{x0 + w/2}" cy="{floor + 46}" rx="{min(w*0.38, 230) - 14}" ry="20" fill="none" stroke="#fff" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="6 6"/>'
+    # food bowl + ball (fun props)
+    s += f'<ellipse cx="{x0 + 50}" cy="{floor + 70}" rx="26" ry="9" fill="{C["sky"]}"/><path d="M{x0+26} {floor+66}q24 18 48 0z" fill="#0EA5E9"/>'
+    s += f'<circle cx="{x0 + w - 52}" cy="{floor + 62}" r="15" fill="{C["pink"]}"/><path d="M{x0+w-66} {floor+60}q14 -8 28 4" stroke="#fff" stroke-width="3" fill="none" stroke-opacity="0.7"/>'
+    return s + '</g>'
+
+
+def paws(x, y, n_done, n_all, size=30, gap=8):
+    s = ''
+    for i in range(n_all):
+        cx = x + i * (size + gap) + size / 2; on = i < n_done
+        s += f'<circle cx="{cx}" cy="{y}" r="{size/2}" fill="{C["green"] if on else C["elev"]}" fill-opacity="{1 if on else 0.9}" stroke="{C["greenl"] if on else C["border"]}" stroke-width="2"/>'
+        s += t(cx, y + size * 0.2, '🐾' if on else '·', size * 0.5, 800, C['tm'], 'middle')
+    return s
+
+
+def side_btn(cx, cy, emoji, label, badge=None):
+    s = f'<circle cx="{cx}" cy="{cy}" r="26" fill="{C["inset"]}" fill-opacity="0.75" stroke="{C["border"]}" stroke-width="1.5"/>' + t(cx, cy + 8, emoji, 22, 400, C['tp'], 'middle')
+    s += t(cx, cy + 44, label, 11, 800, C['tp'], 'middle')
+    if badge: s += f'<circle cx="{cx+20}" cy="{cy-20}" r="9" fill="{C["pink"]}"/>' + t(cx + 20, cy - 16, badge, 10.5, 800, '#fff', 'middle')
+    return s
+
+
+def hud(mood, streak='7'):
+    lbl, col, emo = MOOD[mood]
+    s = r(16, 54, 214, 52, 26, C['inset'], extra='fill-opacity="0.7"') + av(42, 80, 18, 'B', C['vio'])
+    s += t(70, 76, 'Mochi', 15, 800, C['tp']) + t(70, 95, f'{emo} {lbl}', 12.5, 800, col)
+    s += r(156, 66, 64, 28, 14, C['gold'], extra='fill-opacity="0.18"') + t(188, 85, f'🔥 {streak}', 13, 800, C['gold'], 'middle')
+    s += r(318, 54, 52, 52, 26, C['inset'], extra='fill-opacity="0.7"') + ic('bell', 332, 68, 24, C['tp']) + f'<circle cx="358" cy="64" r="5" fill="{C["pink"]}"/>'
+    return s
+
+
+def sheet(y, title, sub, rows, cta=None):
+    s = f'<path d="M0 {y+28}q0-28 28-28h334q28 0 28 28V760H0z" fill="{C["bg"]}"/>' + r(171, y + 10, 48, 5, 2.5, C['border'])
+    s += h(24, y + 44, title, 18, C['tp'], 'start', 600) + t(366, y + 44, sub, 12.5, 800, C['viol'], 'end')
+    for i, (ti, g, done, extra) in enumerate(rows):
+        yy = y + 58 + i * 58
+        s += r(16, yy, 358, 50, 16, C['surface']) + cb(30, yy + 12, done) + t(68, yy + 22, ti, 14, 700, C['tm'] if done else C['tp'], extra='text-decoration="line-through"' if done else '')
+        s += t(68, yy + 39, g, 11.5, 700, C['viol']) + (t(360, yy + 30, extra, 11.5, 800, C['gold'] if done else C['tm'], 'end') if extra else '')
+    if cta: s += cta
+    return s
+
+
+# 05c Home: happy
+b = room(390, 760, 'happy', floor=440) + hud('happy') + confetti(40, 200, 310, 120, 14, 31)
+b += pet(195, 400, 230, 'happy', 'fox')
+b += f'<path d="M150 236 l-10 18 l22 -8z" fill="#fff"/>' + r(46, 172, 220, 66, 22, '#fff')
+b += t(66, 198, '3 of 5 done! 🎉', 14, 800, C['bg']) + t(66, 219, 'Two more and I do a dance!', 12.5, 700, '#4B3F6B')
+b += side_btn(340, 268, '🎁', 'Rewards', '1') + side_btn(340, 350, '👕', 'Style 🔒')
+b += side_btn(50, 268, '📣', 'Cheers', '2') + side_btn(50, 350, '🏆', 'Shelf')
+b += r(70, 509, 250, 50, 25, C['inset'], extra='fill-opacity="0.8"') + paws(84, 534, 3, 5, 30, 14)
+b += sheet(572, 'Next up', '2 left today', [('Clean the windows', 'Spring cleaning · with Anna, Máté', False, '👥'), ('Read chapter 4', 'Versus Anna · you lead 5 – 4', False, '⚔️')])
 S['05c-home-pet'] = phone2(b, nav='Home')
+
+# 05e Home: sad (missed yesterday)
+b = room(390, 760, 'sad', floor=440) + hud('sad', '0')
+b += pet(195, 400, 230, 'sad', 'fox')
+b += f'<path d="M150 236 l-10 18 l22 -8z" fill="#fff"/>' + r(46, 172, 240, 66, 22, '#fff')
+b += t(66, 198, 'We missed yesterday… 🥺', 14, 800, C['bg']) + t(66, 219, 'One task would cheer me up!', 12.5, 700, '#4B3F6B')
+b += side_btn(340, 268, '🎁', 'Rewards') + side_btn(340, 350, '👕', 'Style 🔒') + side_btn(50, 268, '📣', 'Cheers') + side_btn(50, 350, '🏆', 'Shelf')
+b += r(70, 509, 250, 50, 25, C['inset'], extra='fill-opacity="0.8"') + paws(84, 534, 0, 5, 30, 14)
+b += sheet(572, 'Make Mochi smile', '0 of 5 today', [('Stretch for 10 minutes', 'Run a half marathon · 2 minutes!', False, 'quick win'), ('Duolingo lesson', 'Learn Spanish basics', False, '')])
+S['05e-home-pet-sad'] = phone2(b, nav='Home')
+
+# 05b Home: empty (new user), replaces the old empty state
+b = room(390, 760, 'happy', floor=440) + hud('okay', '0')
+b += pet(195, 400, 230, 'okay', 'fox') + t(290, 350, '👋', 34, 400, C['tp'], 'middle')
+b += f'<path d="M150 236 l-10 18 l22 -8z" fill="#fff"/>' + r(40, 172, 270, 66, 22, '#fff')
+b += t(60, 198, "Hi! I'm Mochi, your buddy.", 14, 800, C['bg']) + t(60, 219, 'Give us a goal and we grow together!', 12.5, 700, '#4B3F6B')
+b += f'<path d="M0 628q0-28 28-28h334q28 0 28 28V760H0z" fill="{C["bg"]}"/>' + r(171, 610, 48, 5, 2.5, C['border'])
+b += h(195, 650, 'Your journey starts here', 20, C['tp'], 'middle', 700) + t(195, 674, 'Break a goal into tasks. Every tick makes Mochi happier.', 12.5, 600, C['ts'], 'middle')
+b += btn(48, 690, 294, 'Create your first goal', 'primary', 52, 'plus')
+S['05b-home-empty'] = phone2(b, nav='Home')
 
 # 05d Pet moods
 b = topbar('Mochi', left='back', right='edit')
@@ -306,7 +399,7 @@ b += btn(24, 674, 342, 'Claim my prize', 'reward') + btn(24, 736, 342, 'Rematch'
 S['18-versus-won'] = phone2(b)
 
 # ───────────── Desktop ─────────────
-def sidebar2(active):
+def sidebar2(active, pet_card=True):
     s = r(0, 0, 260, 900, 0, C['inset']) + f'<line x1="260" y1="0" x2="260" y2="900" stroke="{C["border"]}"/>' + logo(28, 32, 40, True, 26)
     s += btn(24, 104, 212, 'New goal', 'primary', 48, 'plus')
     for i, (icn, l) in enumerate([('home', 'Home'), ('target', 'My Goals'), ('user-plus', 'Friends'), ('activity', 'Activity'), ('gift', 'Rewards'), ('user', 'Profile'), ('settings', 'Settings')]):
@@ -314,6 +407,9 @@ def sidebar2(active):
         if a: s += r(16, y, 228, 44, 14, C['vio'], extra='fill-opacity="0.16"') + r(16, y + 10, 4, 24, 2, C['viol'])
         s += ic(icn, 36, y + 10, 24, C['viol'] if a else C['tm']) + t(72, y + 28, l, 15, 800 if a else 600, C['tp'] if a else C['ts'])
         if l == 'Friends': s += r(204, y + 12, 26, 20, 10, C['pink']) + t(217, y + 27, '3', 11, 800, '#fff', 'middle')
+    if not pet_card:
+        s += r(16, 712, 228, 164, 20, C['surface']) + t(36, 746, '🔥 7-day streak', 16, 800, C['gold']) + t(36, 772, 'Best: 21 days', 13, 700, C['tm']) + t(36, 812, 'Mochi is happy today.', 12.5, 600, C['ts']) + t(36, 832, 'Keep it up!', 12.5, 600, C['ts'])
+        return s
     s += r(16, 712, 228, 164, 20, C['surface']) + pet(70, 790, 80, 'happy', 'fox') + t(122, 766, 'Mochi', 16, 800, C['tp']) + t(122, 786, '😄 Happy', 13, 800, C['greenl'])
     s += t(122, 812, '🔥 7-day streak', 13, 800, C['gold']) + t(36, 858, 'Two more tasks for a dance!', 12.5, 600, C['ts'])
     return s
@@ -329,29 +425,27 @@ def topbar_d(title, sub=None):
 
 
 D = {}
-# 04 Home with the pet
-b = sidebar2('Home') + topbar_d('Good evening, Bálint! 👋', 'Monday, 30 November · Mochi is proud of you')
-b += f'<rect x="300" y="124" width="520" height="220" rx="28" fill="url(#night)" stroke="{C["border"]}"/>'
-b += f'<circle cx="408" cy="236" r="100" fill="url(#glowg)"/>' + pet(408, 232, 160, 'happy', 'fox')
-b += bubble(520, 148, 270, 66, ['3 of 5 done! Two more and', "I'll do a happy dance 💃"], size=14)
-s_, w_ = pill(520, 232, '😄 MOCHI IS HAPPY', C['greenl']); b += s_
-b += t(520, 286, "Today's progress", 13, 700, C['ts']) + t(790, 286, '3 / 5', 13, 800, C['tp'], 'end') + bar(520, 298, 270, 0.6, 'grn', 10)
-b += t(520, 330, 'Mood rules: Profile → Mochi', 12, 700, C['tm'])
-for i, (e, v, l, col) in enumerate([('🔥', '7', 'day streak', C['gold']), ('⚔️', '2', 'challenges', C['pink']), ('🤝', '1', 'shared goal', C['sky'])]):
-    x = 844 + i * 190; b += r(x, 124, 174, 220, 28, C['surface']) + t(x + 24, 176, e, 30) + h(x + 24, 256, v, 40, C['tp'], 'start', 700) + t(x + 24, 284, l, 14, 700, C['tm']) + r(x + 24, 304, 126, 6, 3, col, extra='fill-opacity="0.5"')
-b += h(300, 396, "Today's tasks", 22, C['tp'], 'start', 600) + t(820, 396, 'View all', 14, 800, C['viol'], 'end')
-b += task(300, 416, 520, 'Morning 5k run', 'Run a half marathon', '07:00', 'High', True, 68)
-b += r(300, 494, 520, 68, 18, C['surface']) + cb(316, 515, False) + t(356, 523, 'Clean the windows', 15, 700, C['tp']) + t(356, 544, 'Spring cleaning', 12.5, 700, C['viol']) + t(460, 544, '· Everyone · 2 of 3 done', 12.5, 600, C['tm']) + stack(724, 528, ['A', 'M', 'B'], 12)
-b += r(300, 572, 520, 68, 18, C['surface']) + cb(316, 593, False) + t(356, 601, 'Read chapter 4', 15, 700, C['tp']) + t(356, 622, 'Versus Anna', 12.5, 700, C['pink']) + t(436, 622, '· you lead 5 – 4', 12.5, 600, C['tm']) + t(800, 612, '⚔️', 18, 400, C['tp'], 'end')
-b += task(300, 650, 520, 'Pay electricity bill', 'Home admin', 'Today', 'High', False, 68)
-b += task(300, 728, 520, 'Stretch for 10 minutes', 'Run a half marathon', 'Today', 'Low', True, 68)
-b += h(844, 396, 'Friends today', 22, C['tp'], 'start', 600) + t(1400, 396, 'Friends', 14, 800, C['viol'], 'end')
-for i, (lt, line, sub, tm) in enumerate([('A', 'Anna ticked “Book 6: Circe”', 'Versus: Read 12 books', '18:40'), ('M', 'Máté finished “Buy paint”', 'Spring cleaning', '16:05'), ('D', 'Dóra wants to be friends', 'Accept or decline', 'new')]):
-    y = 416 + i * 72; b += r(844, y, 556, 62, 18, C['surface']) + av(878, y + 31, 18, lt[0], FR[lt]) + t(908, y + 27, line, 15, 700, C['tp']) + t(908, y + 47, sub, 12.5, 700, C['viol']) + t(1380, y + 36, tm, 12.5, 800, C['pink'] if tm == 'new' else C['tm'], 'end')
-b += r(844, 644, 556, 152, 24, C['vio'], C['vio'], 1.5, extra='fill-opacity="0.14"') + av(888, 690, 24, 'A', C['pink'])
-b += h(926, 684, 'Anna dared you! 🎯', 20, C['tp'], 'start', 600) + t(926, 708, '“Read 12 books” by 31 Mar · she promises a new game 🎮', 13.5, 600, C['ts'])
-b += btn(926, 730, 170, 'See the dare', 'primary', 44) + btn(1108, 730, 120, 'Later', 'secondary', 44)
-D['04-desktop-home-pet'] = desktop(b)
+# 01 Home with the pet in focus (replaces the old desktop Home)
+b = sidebar2('Home', pet_card=False) + topbar_d('Good evening, Bálint! 👋', 'Monday, 30 November · Mochi is proud of you')
+b += room(700, 640, 'happy', x0=300, y0=124, floor=124 + 400, rx=32) + confetti(380, 220, 520, 120, 16, 41)
+b += pet(650, 470, 300, 'happy', 'fox')
+b += r(330, 148, 210, 52, 26, C['inset'], extra='fill-opacity="0.75"') + t(356, 172, 'Mochi', 15, 800, C['tp']) + t(356, 190, '😄 Happy · 🔥 7 days', 12, 800, C['greenl'])
+b += f'<path d="M610 300 l-12 20 l26 -10z" fill="#fff"/>' + r(490, 230, 270, 72, 24, '#fff')
+b += t(512, 260, '3 of 5 done! 🎉', 16, 800, C['bg']) + t(512, 284, 'Two more and I do a happy dance!', 13.5, 700, '#4B3F6B')
+b += side_btn(950, 380, '🎁', 'Rewards', '1') + side_btn(950, 466, '👕', 'Style 🔒') + side_btn(350, 380, '📣', 'Cheers', '2') + side_btn(350, 466, '🏆', 'Shelf')
+b += r(470, 690, 360, 56, 28, C['inset'], extra='fill-opacity="0.8"') + paws(490, 718, 3, 5, 34, 32)
+b += h(1024, 148, "Today's tasks", 22, C['tp'], 'start', 600) + t(1400, 148, '3 / 5', 14, 800, C['greenl'], 'end')
+rows = [('Morning 5k run', 'Run a half marathon', True, ''), ('Clean the windows', 'Spring cleaning · with Anna, Máté', False, '👥'), ('Read chapter 4', 'Versus Anna · you lead 5 – 4', False, '⚔️'), ('Pay electricity bill', 'Home admin', False, ''), ('Stretch for 10 minutes', 'Run a half marathon', True, '')]
+for i, (ti, g, done, extra) in enumerate(rows):
+    y = 166 + i * 66
+    b += r(1024, y, 376, 58, 18, C['surface']) + cb(1040, y + 16, done) + t(1080, y + 26, ti, 14.5, 700, C['tm'] if done else C['tp'], extra='text-decoration="line-through"' if done else '')
+    b += t(1080, y + 45, g, 12, 700, C['viol']) + t(1384, y + 36, '+1 🐾' if done else extra, 12.5, 800, C['greenl'] if done else C['tp'], 'end')
+b += h(1024, 530, 'Friends', 22, C['tp'], 'start', 600)
+for i, (lt, line, sub) in enumerate([('A', 'Anna ticked “Book 6: Circe”', 'Versus: Read 12 books'), ('M', 'Máté sent Mochi a cheer 📣', 'Spring cleaning')]):
+    y = 546 + i * 64; b += r(1024, y, 376, 56, 18, C['surface']) + av(1052, y + 28, 16, lt[0], FR[lt]) + t(1078, y + 24, line, 13.5, 700, C['tp']) + t(1078, y + 42, sub, 12, 700, C['viol'])
+b += r(1024, 682, 376, 82, 20, C['vio'], C['vio'], 1.5, extra='fill-opacity="0.14"') + av(1054, 723, 18, 'A', C['pink'])
+b += t(1082, 716, 'Anna dared you! 🎯', 15, 800, C['tp']) + t(1082, 736, '“Read 12 books” · a new game 🎮', 12.5, 600, C['ts']) + r(1300, 707, 84, 32, 16, 'url(#vioh)') + t(1342, 728, 'See it', 13, 800, '#fff', 'middle')
+D['01-desktop-home'] = desktop(b)
 
 # 05 Friends
 b = sidebar2('Friends') + topbar_d('Friends', '3 friends · 2 invites · 1 request')
