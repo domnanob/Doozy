@@ -1,6 +1,6 @@
 -- SQL dump generated using DBML (dbml.dbdiagram.io)
 -- Database: PostgreSQL
--- Generated at: 2026-12-08T21:33:43.458Z
+-- Generated at: 2026-12-08T21:57:35.713Z
 
 CREATE TYPE "locale" AS ENUM (
   'en',
@@ -62,6 +62,7 @@ CREATE TYPE "friendship_status" AS ENUM (
 );
 
 CREATE TYPE "pet_type" AS ENUM (
+  'corgi',
   'cat',
   'dog',
   'fox',
