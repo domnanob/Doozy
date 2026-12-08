@@ -1,6 +1,6 @@
 -- SQL dump generated using DBML (dbml.dbdiagram.io)
 -- Database: PostgreSQL
--- Generated at: 2026-12-07T08:57:57.065Z
+-- Generated at: 2026-12-08T21:33:43.458Z
 
 CREATE TYPE "locale" AS ENUM (
   'en',
@@ -18,9 +18,55 @@ CREATE TYPE "goal_type" AS ENUM (
   'custom'
 );
 
+CREATE TYPE "goal_mode" AS ENUM (
+  'solo',
+  'shared',
+  'versus',
+  'dare'
+);
+
 CREATE TYPE "goal_status" AS ENUM (
+  'pending',
   'active',
-  'completed'
+  'completed',
+  'cancelled'
+);
+
+CREATE TYPE "goal_visibility" AS ENUM (
+  'private',
+  'friends'
+);
+
+CREATE TYPE "win_condition" AS ENUM (
+  'first_to_finish',
+  'most_by_deadline'
+);
+
+CREATE TYPE "member_role" AS ENUM (
+  'owner',
+  'member',
+  'challenger'
+);
+
+CREATE TYPE "member_status" AS ENUM (
+  'invited',
+  'accepted',
+  'declined',
+  'left'
+);
+
+CREATE TYPE "friendship_status" AS ENUM (
+  'pending',
+  'accepted',
+  'declined'
+);
+
+CREATE TYPE "pet_type" AS ENUM (
+  'cat',
+  'dog',
+  'fox',
+  'panda',
+  'bunny'
 );
 
 CREATE TYPE "task_priority" AS ENUM (
@@ -29,16 +75,12 @@ CREATE TYPE "task_priority" AS ENUM (
   'high'
 );
 
-CREATE TYPE "task_status" AS ENUM (
-  'todo',
-  'done'
-);
-
 CREATE TYPE "task_event_type" AS ENUM (
   'created',
   'updated',
   'deadline_changed',
   'priority_changed',
+  'assigned',
   'completed',
   'reopened',
   'deleted'
@@ -56,7 +98,13 @@ CREATE TYPE "notification_type" AS ENUM (
   'streak_milestone',
   'goal_completed',
   'reward_unlocked',
-  'achievement_unlocked'
+  'achievement_unlocked',
+  'friend_request',
+  'friend_accepted',
+  'goal_invite',
+  'invite_answered',
+  'member_completed',
+  'challenge_finished'
 );
 
 CREATE TABLE "users" (
@@ -64,10 +112,13 @@ CREATE TABLE "users" (
   "email" varchar(255) UNIQUE NOT NULL,
   "password" varchar(255) NOT NULL,
   "display_name" varchar(80) NOT NULL,
+  "username" varchar(30) UNIQUE NOT NULL,
   "avatar_url" text,
   "locale" locale NOT NULL DEFAULT 'en',
   "theme" theme NOT NULL DEFAULT 'dark',
   "timezone" varchar(64) NOT NULL DEFAULT 'Europe/Budapest',
+  "pet_type" pet_type,
+  "pet_name" varchar(30),
   "email_verified_at" timestamptz,
   "onboarding_completed_at" timestamptz,
   "terms_accepted_at" timestamptz NOT NULL,
@@ -105,6 +156,16 @@ CREATE TABLE "password_reset_tokens" (
   "created_at" timestamptz
 );
 
+CREATE TABLE "friendships" (
+  "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
+  "requester_id" uuid NOT NULL,
+  "addressee_id" uuid NOT NULL,
+  "status" friendship_status NOT NULL DEFAULT 'pending',
+  "responded_at" timestamptz,
+  "created_at" timestamptz NOT NULL DEFAULT (now()),
+  "updated_at" timestamptz NOT NULL DEFAULT (now())
+);
+
 CREATE TABLE "categories" (
   "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
   "user_id" uuid,
@@ -120,11 +181,16 @@ CREATE TABLE "goals" (
   "user_id" uuid NOT NULL,
   "category_id" uuid,
   "type" goal_type NOT NULL DEFAULT 'custom',
+  "mode" goal_mode NOT NULL DEFAULT 'solo',
+  "visibility" goal_visibility NOT NULL DEFAULT 'private',
+  "win_condition" win_condition,
+  "winner_id" uuid,
   "title" varchar(120) NOT NULL,
   "icon" varchar(16),
   "notes" text,
   "deadline" date,
   "status" goal_status NOT NULL DEFAULT 'active',
+  "started_at" timestamptz,
   "completed_at" timestamptz,
   "archived_at" timestamptz,
   "created_at" timestamptz NOT NULL DEFAULT (now()),
@@ -132,21 +198,38 @@ CREATE TABLE "goals" (
   "deleted_at" timestamptz
 );
 
+CREATE TABLE "goal_members" (
+  "goal_id" uuid NOT NULL,
+  "user_id" uuid NOT NULL,
+  "role" member_role NOT NULL,
+  "status" member_status NOT NULL DEFAULT 'invited',
+  "invited_by" uuid,
+  "responded_at" timestamptz,
+  "finished_at" timestamptz,
+  "created_at" timestamptz NOT NULL DEFAULT (now()),
+  PRIMARY KEY ("goal_id", "user_id")
+);
+
 CREATE TABLE "tasks" (
   "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
   "goal_id" uuid NOT NULL,
-  "user_id" uuid NOT NULL,
+  "assignee_id" uuid,
   "title" varchar(160) NOT NULL,
   "notes" text,
   "due_date" date,
   "due_time" time,
   "priority" task_priority NOT NULL DEFAULT 'medium',
   "position" int NOT NULL DEFAULT 0,
-  "status" task_status NOT NULL DEFAULT 'todo',
-  "completed_at" timestamptz,
   "created_at" timestamptz NOT NULL DEFAULT (now()),
   "updated_at" timestamptz NOT NULL DEFAULT (now()),
   "deleted_at" timestamptz
+);
+
+CREATE TABLE "task_completions" (
+  "task_id" uuid NOT NULL,
+  "user_id" uuid NOT NULL,
+  "completed_at" timestamptz NOT NULL DEFAULT (now()),
+  PRIMARY KEY ("task_id", "user_id")
 );
 
 CREATE TABLE "task_events" (
@@ -162,7 +245,8 @@ CREATE TABLE "task_events" (
 CREATE TABLE "rewards" (
   "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
   "goal_id" uuid UNIQUE NOT NULL,
-  "user_id" uuid NOT NULL,
+  "created_by" uuid NOT NULL,
+  "recipient_id" uuid,
   "title" varchar(120) NOT NULL,
   "icon" varchar(16),
   "note_to_self" text,
@@ -213,6 +297,7 @@ CREATE TABLE "user_achievements" (
 CREATE TABLE "notifications" (
   "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
   "user_id" uuid NOT NULL,
+  "actor_id" uuid,
   "type" notification_type NOT NULL,
   "goal_id" uuid,
   "task_id" uuid,
@@ -226,29 +311,47 @@ CREATE TABLE "notifications" (
 
 CREATE INDEX ON "personal_access_tokens" ("tokenable_type", "tokenable_id");
 
+CREATE UNIQUE INDEX ON "friendships" ("requester_id", "addressee_id");
+
+CREATE INDEX ON "friendships" ("addressee_id", "status");
+
 CREATE UNIQUE INDEX ON "categories" ("user_id", "slug");
 
 CREATE INDEX ON "goals" ("user_id", "status");
 
 CREATE INDEX ON "goals" ("user_id", "deadline");
 
+CREATE INDEX ON "goal_members" ("user_id", "status");
+
 CREATE INDEX ON "tasks" ("goal_id", "position");
 
-CREATE INDEX ON "tasks" ("user_id", "due_date");
+CREATE INDEX ON "tasks" ("goal_id", "due_date");
 
-CREATE INDEX ON "tasks" ("user_id", "completed_at");
+CREATE INDEX ON "tasks" ("assignee_id", "due_date");
+
+CREATE INDEX ON "task_completions" ("user_id", "completed_at");
 
 CREATE INDEX ON "task_events" ("task_id", "created_at");
 
-CREATE INDEX ON "rewards" ("user_id", "status");
+CREATE INDEX ON "rewards" ("created_by", "status");
+
+CREATE INDEX ON "rewards" ("recipient_id", "status");
 
 CREATE INDEX ON "notifications" ("user_id", "scheduled_for");
 
+COMMENT ON TABLE "users" IS 'Pet mood (happy, okay, sad, sick) is computed from daily_activity, never stored';
+
 COMMENT ON COLUMN "users"."password" IS 'Bcrypt hash (Laravel default column name)';
+
+COMMENT ON COLUMN "users"."username" IS 'Lowercase handle, e.g. balint; friends find each other by it';
 
 COMMENT ON COLUMN "users"."locale" IS 'Auto-detected, can be changed in Settings';
 
 COMMENT ON COLUMN "users"."timezone" IS 'Needed for "today", streaks and reminders';
+
+COMMENT ON COLUMN "users"."pet_type" IS 'Picked on first visit to Home (or in onboarding); NULL = not picked yet';
+
+COMMENT ON COLUMN "users"."pet_name" IS 'Optional, e.g. "Mochi"';
 
 COMMENT ON COLUMN "users"."created_at" IS '"Member since"';
 
@@ -272,6 +375,15 @@ COMMENT ON TABLE "password_reset_tokens" IS 'Laravel default table for "Forgot p
 
 COMMENT ON COLUMN "password_reset_tokens"."token" IS 'Hashed';
 
+COMMENT ON TABLE "friendships" IS 'One row per pair of people. Before inserting, the API checks that the reverse
+pair does not exist yet. Shared goals, versus challenges and dares are only
+possible between accepted friends. Unfriending deletes the row.
+';
+
+COMMENT ON COLUMN "friendships"."requester_id" IS 'Sent the request';
+
+COMMENT ON COLUMN "friendships"."addressee_id" IS 'Received it';
+
 COMMENT ON TABLE "categories" IS 'Health and fitness, Education, Personal development, Finance, Home, Career…';
 
 COMMENT ON COLUMN "categories"."user_id" IS 'NULL = built-in category shared by everyone';
@@ -282,15 +394,42 @@ COMMENT ON COLUMN "categories"."name" IS 'Only for custom categories (never auto
 
 COMMENT ON COLUMN "categories"."icon" IS 'Emoji';
 
-COMMENT ON TABLE "goals" IS 'Overdue = status active AND deadline < today. Progress = done tasks / all tasks.';
+COMMENT ON TABLE "goals" IS 'Overdue = status active AND deadline < today.
+Progress = ticked (task, person) pairs / required pairs; see task_completions.
+A shared goal is completed when every task is done by everyone it is for.
+A versus goal ends when someone finishes (first_to_finish) or at the deadline (most_by_deadline).
+A dare is completed when the friend finishes all tasks; that unlocks the reward.
+';
+
+COMMENT ON COLUMN "goals"."user_id" IS 'Creator; also has a goal_members row (owner, or challenger in a dare)';
+
+COMMENT ON COLUMN "goals"."category_id" IS 'The creator''s category';
+
+COMMENT ON COLUMN "goals"."win_condition" IS 'Only for versus goals';
+
+COMMENT ON COLUMN "goals"."winner_id" IS 'Versus only; set when the challenge ends';
 
 COMMENT ON COLUMN "goals"."icon" IS 'Emoji, e.g. 🏃';
 
 COMMENT ON COLUMN "goals"."notes" IS 'Goal details → Notes';
 
+COMMENT ON COLUMN "goals"."status" IS 'Starts as pending when friends are invited';
+
+COMMENT ON COLUMN "goals"."started_at" IS 'When the last invitee accepted; tasks of a versus or dare goal are locked from here';
+
 COMMENT ON COLUMN "goals"."archived_at" IS 'Archived filter; works for active and completed goals';
 
-COMMENT ON COLUMN "tasks"."user_id" IS 'Denormalised for fast "Today''s tasks" queries';
+COMMENT ON TABLE "goal_members" IS 'Who is in a goal. Solo goals have one row (the owner), so every goal is read
+the same way: "my goals" = my accepted rows here. Friends only.
+';
+
+COMMENT ON COLUMN "goal_members"."status" IS 'The creator''s own row starts as accepted';
+
+COMMENT ON COLUMN "goal_members"."finished_at" IS 'When this person ticked all their tasks; decides first_to_finish';
+
+COMMENT ON TABLE "tasks" IS 'Done or not is per person, so it lives in task_completions, not here';
+
+COMMENT ON COLUMN "tasks"."assignee_id" IS 'NULL = everyone in the goal does it; versus and dare tasks are always NULL';
 
 COMMENT ON COLUMN "tasks"."due_date" IS 'Must be on or before the goal deadline';
 
@@ -298,11 +437,24 @@ COMMENT ON COLUMN "tasks"."due_time" IS 'Optional, e.g. 07:00';
 
 COMMENT ON COLUMN "tasks"."position" IS 'Drag to reorder';
 
+COMMENT ON TABLE "task_completions" IS 'One row per person who ticked a task; unticking deletes the row.
+A task is done for me when my row exists. It is done overall when everyone it
+is for has a row: the assignee, or every accepted member who takes part.
+';
+
+COMMENT ON COLUMN "task_completions"."user_id" IS 'Who ticked it';
+
 COMMENT ON TABLE "task_events" IS 'Task details → History ("Deadline moved from 7 Feb", "Task created")';
 
 COMMENT ON COLUMN "task_events"."old_value" IS 'e.g. {"due_date": "2027-02-07"}';
 
+COMMENT ON TABLE "rewards" IS 'In a dare, "claimed" means the friend confirms they got the promised reward';
+
 COMMENT ON COLUMN "rewards"."goal_id" IS 'At most one reward per goal';
+
+COMMENT ON COLUMN "rewards"."created_by" IS 'Who set it: the owner, or the challenger in a dare';
+
+COMMENT ON COLUMN "rewards"."recipient_id" IS 'NULL = shared by all members; dare = the friend; versus = the winner, set at the end';
 
 COMMENT ON COLUMN "rewards"."icon" IS 'Emoji, e.g. 🎧';
 
@@ -318,7 +470,7 @@ COMMENT ON TABLE "daily_activity" IS 'Daily roll-up for the activity heatmap and
 
 COMMENT ON COLUMN "daily_activity"."date" IS 'In the user''s timezone';
 
-COMMENT ON COLUMN "daily_activity"."tasks_due" IS 'For "Today''s progress" and perfect days';
+COMMENT ON COLUMN "daily_activity"."tasks_due" IS 'Tasks due that day that this person has to do; for "Today''s progress", perfect days and the pet';
 
 COMMENT ON TABLE "achievements" IS 'Built-in catalogue; names and descriptions come from the EN/HU translation files';
 
@@ -328,11 +480,19 @@ COMMENT ON COLUMN "achievements"."criteria" IS 'e.g. {"type": "streak", "days": 
 
 COMMENT ON COLUMN "user_achievements"."seen_at" IS 'When the celebration was shown';
 
+COMMENT ON COLUMN "notifications"."user_id" IS 'Who receives it';
+
+COMMENT ON COLUMN "notifications"."actor_id" IS 'The friend who caused it, e.g. sent the invite';
+
 COMMENT ON COLUMN "notifications"."payload" IS 'Values for the localised message template';
 
 ALTER TABLE "notification_settings" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "personal_access_tokens" ADD FOREIGN KEY ("tokenable_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "friendships" ADD FOREIGN KEY ("requester_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "friendships" ADD FOREIGN KEY ("addressee_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "categories" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
@@ -340,9 +500,21 @@ ALTER TABLE "goals" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERR
 
 ALTER TABLE "goals" ADD FOREIGN KEY ("category_id") REFERENCES "categories" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
+ALTER TABLE "goals" ADD FOREIGN KEY ("winner_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "goal_members" ADD FOREIGN KEY ("goal_id") REFERENCES "goals" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "goal_members" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "goal_members" ADD FOREIGN KEY ("invited_by") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
 ALTER TABLE "tasks" ADD FOREIGN KEY ("goal_id") REFERENCES "goals" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
-ALTER TABLE "tasks" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+ALTER TABLE "tasks" ADD FOREIGN KEY ("assignee_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "task_completions" ADD FOREIGN KEY ("task_id") REFERENCES "tasks" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "task_completions" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "task_events" ADD FOREIGN KEY ("task_id") REFERENCES "tasks" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
@@ -350,7 +522,9 @@ ALTER TABLE "task_events" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") 
 
 ALTER TABLE "rewards" ADD FOREIGN KEY ("goal_id") REFERENCES "goals" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
-ALTER TABLE "rewards" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+ALTER TABLE "rewards" ADD FOREIGN KEY ("created_by") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "rewards" ADD FOREIGN KEY ("recipient_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "streaks" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
@@ -361,6 +535,8 @@ ALTER TABLE "user_achievements" ADD FOREIGN KEY ("user_id") REFERENCES "users" (
 ALTER TABLE "user_achievements" ADD FOREIGN KEY ("achievement_id") REFERENCES "achievements" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "notifications" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "notifications" ADD FOREIGN KEY ("actor_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "notifications" ADD FOREIGN KEY ("goal_id") REFERENCES "goals" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 

@@ -1,13 +1,14 @@
-// Doozy: database schema (MVP)
+// Doozy: database schema (MVP, with friends, shared goals, challenges and the pet)
 // Paste this file into https://dbdiagram.io/d to see the ER diagram.
 // Derived from the README and the MVP screen designs in docs/design.
 
 Project doozy {
   database_type: 'PostgreSQL'
   Note: '''
-  Doozy MVP data model: accounts, goals, tasks, rewards, streaks,
-  daily activity and achievements. Progress percentage, "days left"
-  and the Overdue filter are computed from tasks and deadlines, not stored.
+  Doozy MVP data model: accounts, friends, goals (solo, shared, versus
+  and dare), tasks, rewards, streaks, daily activity, achievements and the
+  pet. Progress percentage, "days left", the Overdue filter and the pet's
+  mood are computed, not stored.
   '''
 }
 
@@ -29,10 +30,55 @@ Enum goal_type {
   custom [note: 'Many tasks, progress tracking and a reward']
 }
 
+Enum goal_mode {
+  solo   [note: 'Just me']
+  shared [note: 'Done together with friends; tasks go to one person or everyone; one common reward']
+  versus [note: 'Head-to-head: every participant gets the same tasks, best or fastest wins']
+  dare   [note: 'The creator challenges a friend and promises a reward, but does not compete']
+}
+
 Enum goal_status {
+  pending   [note: 'Waiting for invited friends to accept (shared, versus, dare)']
   active
   completed
-  archived
+  cancelled [note: 'Every invite was declined, or the creator cancelled before it started']
+}
+
+Enum goal_visibility {
+  private [note: 'Only the goal\'s members see it']
+  friends [note: 'Friends can watch its progress']
+}
+
+Enum win_condition {
+  first_to_finish  [note: 'Whoever ticks all tasks first wins']
+  most_by_deadline [note: 'Most tasks ticked by the deadline wins; a tie goes to whoever got there first']
+}
+
+Enum member_role {
+  owner      [note: 'Created the goal and takes part']
+  member     [note: 'Invited and takes part']
+  challenger [note: 'Created a dare: sees progress and gives the reward, has no tasks']
+}
+
+Enum member_status {
+  invited
+  accepted
+  declined
+  left
+}
+
+Enum friendship_status {
+  pending
+  accepted
+  declined
+}
+
+Enum pet_type {
+  cat
+  dog
+  fox
+  panda
+  bunny
 }
 
 Enum task_priority {
@@ -41,16 +87,12 @@ Enum task_priority {
   high
 }
 
-Enum task_status {
-  todo
-  done
-}
-
 Enum task_event_type {
   created
   updated
   deadline_changed
   priority_changed
+  assigned
   completed
   reopened
   deleted
@@ -69,6 +111,12 @@ Enum notification_type {
   goal_completed
   reward_unlocked
   achievement_unlocked
+  friend_request
+  friend_accepted
+  goal_invite        [note: 'Invited to a shared goal, versus challenge or dare']
+  invite_answered    [note: 'An invitee accepted or declined']
+  member_completed   [note: 'A member finished a task or all their tasks']
+  challenge_finished [note: 'A versus challenge has a winner']
 }
 
 // ───────────── Accounts & settings ─────────────
@@ -78,16 +126,21 @@ Table users {
   email varchar(255) [not null, unique]
   password varchar(255) [not null, note: 'Bcrypt hash (Laravel default column name)']
   display_name varchar(80) [not null]
+  username varchar(30) [not null, unique, note: 'Lowercase handle, e.g. balint; friends find each other by it']
   avatar_url text
   locale locale [not null, default: 'en', note: 'Auto-detected, can be changed in Settings']
   theme theme [not null, default: 'dark']
   timezone varchar(64) [not null, default: 'Europe/Budapest', note: 'Needed for "today", streaks and reminders']
+  pet_type pet_type [note: 'Picked on first visit to Home (or in onboarding); NULL = not picked yet']
+  pet_name varchar(30) [note: 'Optional, e.g. "Mochi"']
   email_verified_at timestamptz
   onboarding_completed_at timestamptz
   terms_accepted_at timestamptz [not null]
   created_at timestamptz [not null, default: `now()`, note: '"Member since"']
   updated_at timestamptz [not null, default: `now()`]
   deleted_at timestamptz [note: 'Soft delete (Account & privacy)']
+
+  Note: 'Pet mood (happy, okay, sad, sick) is computed from daily_activity, never stored'
 }
 
 Table notification_settings {
@@ -127,6 +180,29 @@ Table password_reset_tokens {
   Note: 'Laravel default table for "Forgot password?"; tokens expire after 60 minutes (config/auth.php)'
 }
 
+// ───────────── Friends ─────────────
+
+Table friendships {
+  id uuid [pk, default: `gen_random_uuid()`]
+  requester_id uuid [not null, ref: > users.id, note: 'Sent the request']
+  addressee_id uuid [not null, ref: > users.id, note: 'Received it']
+  status friendship_status [not null, default: 'pending']
+  responded_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (requester_id, addressee_id) [unique]
+    (addressee_id, status)
+  }
+
+  Note: '''
+  One row per pair of people. Before inserting, the API checks that the reverse
+  pair does not exist yet. Shared goals, versus challenges and dares are only
+  possible between accepted friends. Unfriending deletes the row.
+  '''
+}
+
 // ───────────── Goals & tasks ─────────────
 
 Table categories {
@@ -147,14 +223,19 @@ Table categories {
 
 Table goals {
   id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [not null, ref: > users.id]
-  category_id uuid [ref: >? categories.id]
+  user_id uuid [not null, ref: > users.id, note: 'Creator; also has a goal_members row (owner, or challenger in a dare)']
+  category_id uuid [ref: >? categories.id, note: 'The creator\'s category']
   type goal_type [not null, default: 'custom']
+  mode goal_mode [not null, default: 'solo']
+  visibility goal_visibility [not null, default: 'private']
+  win_condition win_condition [note: 'Only for versus goals']
+  winner_id uuid [ref: >? users.id, note: 'Versus only; set when the challenge ends']
   title varchar(120) [not null]
   icon varchar(16) [note: 'Emoji, e.g. 🏃']
   notes text [note: 'Goal details → Notes']
   deadline date
-  status goal_status [not null, default: 'active']
+  status goal_status [not null, default: 'active', note: 'Starts as pending when friends are invited']
+  started_at timestamptz [note: 'When the last invitee accepted; tasks of a versus or dare goal are locked from here']
   completed_at timestamptz
   archived_at timestamptz [note: 'Archived filter; works for active and completed goals']
   created_at timestamptz [not null, default: `now()`]
@@ -166,30 +247,74 @@ Table goals {
     (user_id, deadline)
   }
 
-  Note: 'Overdue = status active AND deadline < today. Progress = done tasks / all tasks.'
+  Note: '''
+  Overdue = status active AND deadline < today.
+  Progress = ticked (task, person) pairs / required pairs; see task_completions.
+  A shared goal is completed when every task is done by everyone it is for.
+  A versus goal ends when someone finishes (first_to_finish) or at the deadline (most_by_deadline).
+  A dare is completed when the friend finishes all tasks; that unlocks the reward.
+  '''
+}
+
+Table goal_members {
+  goal_id uuid [not null, ref: > goals.id]
+  user_id uuid [not null, ref: > users.id]
+  role member_role [not null]
+  status member_status [not null, default: 'invited', note: 'The creator\'s own row starts as accepted']
+  invited_by uuid [ref: >? users.id]
+  responded_at timestamptz
+  finished_at timestamptz [note: 'When this person ticked all their tasks; decides first_to_finish']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (goal_id, user_id) [pk]
+    (user_id, status)
+  }
+
+  Note: '''
+  Who is in a goal. Solo goals have one row (the owner), so every goal is read
+  the same way: "my goals" = my accepted rows here. Friends only.
+  '''
 }
 
 Table tasks {
   id uuid [pk, default: `gen_random_uuid()`]
   goal_id uuid [not null, ref: > goals.id]
-  user_id uuid [not null, ref: > users.id, note: 'Denormalised for fast "Today\'s tasks" queries']
+  assignee_id uuid [ref: >? users.id, note: 'NULL = everyone in the goal does it; versus and dare tasks are always NULL']
   title varchar(160) [not null]
   notes text
   due_date date [note: 'Must be on or before the goal deadline']
   due_time time [note: 'Optional, e.g. 07:00']
   priority task_priority [not null, default: 'medium']
   position int [not null, default: 0, note: 'Drag to reorder']
-  status task_status [not null, default: 'todo']
-  completed_at timestamptz
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
   deleted_at timestamptz
 
   indexes {
     (goal_id, position)
-    (user_id, due_date)
+    (goal_id, due_date)
+    (assignee_id, due_date)
+  }
+
+  Note: 'Done or not is per person, so it lives in task_completions, not here'
+}
+
+Table task_completions {
+  task_id uuid [not null, ref: > tasks.id]
+  user_id uuid [not null, ref: > users.id, note: 'Who ticked it']
+  completed_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (task_id, user_id) [pk]
     (user_id, completed_at)
   }
+
+  Note: '''
+  One row per person who ticked a task; unticking deletes the row.
+  A task is done for me when my row exists. It is done overall when everyone it
+  is for has a row: the assignee, or every accepted member who takes part.
+  '''
 }
 
 Table task_events {
@@ -213,7 +338,8 @@ Table task_events {
 Table rewards {
   id uuid [pk, default: `gen_random_uuid()`]
   goal_id uuid [not null, unique, ref: - goals.id, note: 'At most one reward per goal']
-  user_id uuid [not null, ref: > users.id]
+  created_by uuid [not null, ref: > users.id, note: 'Who set it: the owner, or the challenger in a dare']
+  recipient_id uuid [ref: >? users.id, note: 'NULL = shared by all members; dare = the friend; versus = the winner, set at the end']
   title varchar(120) [not null]
   icon varchar(16) [note: 'Emoji, e.g. 🎧']
   note_to_self text [note: '"Note to future me"']
@@ -226,8 +352,11 @@ Table rewards {
   updated_at timestamptz [not null, default: `now()`]
 
   indexes {
-    (user_id, status)
+    (created_by, status)
+    (recipient_id, status)
   }
+
+  Note: 'In a dare, "claimed" means the friend confirms they got the promised reward'
 }
 
 // ───────────── Streaks, activity & achievements ─────────────
@@ -246,7 +375,7 @@ Table daily_activity {
   user_id uuid [not null, ref: > users.id]
   date date [not null, note: 'In the user\'s timezone']
   tasks_completed int [not null, default: 0]
-  tasks_due int [not null, default: 0, note: 'For "Today\'s progress" and perfect days']
+  tasks_due int [not null, default: 0, note: 'Tasks due that day that this person has to do; for "Today\'s progress", perfect days and the pet']
   goals_completed int [not null, default: 0]
   rewards_claimed int [not null, default: 0]
 
@@ -283,7 +412,8 @@ Table user_achievements {
 
 Table notifications {
   id uuid [pk, default: `gen_random_uuid()`]
-  user_id uuid [not null, ref: > users.id]
+  user_id uuid [not null, ref: > users.id, note: 'Who receives it']
+  actor_id uuid [ref: >? users.id, note: 'The friend who caused it, e.g. sent the invite']
   type notification_type [not null]
   goal_id uuid [ref: >? goals.id]
   task_id uuid [ref: >? tasks.id]
@@ -308,10 +438,16 @@ TableGroup accounts [color: #8B5CF6] {
   password_reset_tokens
 }
 
+TableGroup friends [color: #38BDF8] {
+  friendships
+  goal_members
+}
+
 TableGroup goals_and_tasks [color: #22C55E] {
   categories
   goals
   tasks
+  task_completions
   task_events
 }
 

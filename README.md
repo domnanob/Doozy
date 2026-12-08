@@ -49,6 +49,9 @@ You set a **goal**, break it into **tasks**, and pick a **reward** you'll give y
 | 🏠 | **Home dashboard** | Greeting, daily progress ring, today's tasks, upcoming deadlines and active goals. |
 | 📊 | **Progress tracking** | Completion percentage, progress bars, tasks done and days remaining for every goal. |
 | 🔥 | **Streaks & daily activity** | A calendar heatmap of your activity and a streak counter to keep momentum. |
+| 🐾 | **Your pet** | A little animal on Home that is happy when you keep up with your tasks, and gets sad or sick when you don't. |
+| 🤝 | **Friends & shared goals** | Add friends, work on a goal together, give tasks to one person or everyone, and share one reward. |
+| ⚔️ | **Challenges** | Race a friend on the same tasks (first to finish or most done by the deadline wins), or dare a friend to finish a goal for a reward you promise. |
 | 🎁 | **Personal rewards** | Attach a reward to a goal; it unlocks and can be claimed when the goal is done. |
 | 🏆 | **Achievements & celebrations** | Playful animations and notifications when you finish tasks and goals. |
 | 🗂️ | **Goal management** | Filter (All, Active, Completed, Overdue), sort, archive and delete goals. |
@@ -57,7 +60,7 @@ You set a **goal**, break it into **tasks**, and pick a **reward** you'll give y
 
 ### Not in the MVP (on purpose)
 
-Points, currencies, artificial levels and social features are left out for now. Social features are planned for a later release.
+Points, currencies, artificial levels, public profiles and pet customisation are left out for now. Shared goals and challenges are between friends only.
 
 ## 🖌️ Design files
 
@@ -116,9 +119,11 @@ Doozy speaks **English** 🇬🇧 and **Hungarian** 🇭🇺 from day one.
 - [x] Choose the tech stack: [Expo, Laravel and PostgreSQL](docs/tech-stack.md)
 - [ ] MVP: accounts, goals, tasks, dashboard, progress
 - [ ] MVP: streaks, activity calendar, rewards, achievements
+- [ ] MVP: the pet on Home
+- [ ] MVP: friends, shared goals, versus challenges and dares
 - [ ] English & Hungarian localisation
 - [ ] Beta release on Web, iOS and Android
-- [ ] Later: social features
+- [ ] Later: pet customisation
 
 ## 🤝 Contributing
 
