@@ -70,16 +70,7 @@ for i,(e,s) in enumerate(ideas):
     y=466+i*64; b+=r(24,y,342,54,18,C['surface'],C['border'])+t(52,y+35,e,20,400,C['tp'],'middle')+t(76,y+33,s,15,700,C['tp'])+ic('plus',334,y+15,22,C['viol'])
 b+=btn(24,680,342,'Create my first goal')+btn(24,742,342,'Maybe later','ghost',44)
 S['04b-onboarding-first-goal']=phone(b)
-# 05b Home empty state
-b=t(24,92,'Good morning! ☀️',26,800,C['tp'],head=True)+t(24,116,'Tuesday, 1 December',14,600,C['ts'])
-b+=f'<circle cx="340" cy="94" r="22" fill="url(#vio)"/>'+h(340,101,'B',18,'#fff','middle',700)
-b+=f'<circle cx="195" cy="330" r="150" fill="url(#glow)"/>'
-b+=f'<circle cx="195" cy="320" r="96" fill="none" stroke="{C["elev"]}" stroke-width="16" stroke-dasharray="6 10"/>'+t(195,350,'🌱',80,400,C['tp'],'middle')
-b+=h(195,470,'Your journey starts here',24,C['tp'],'middle',700)
-for i,l in enumerate(['A goal is something you want to achieve.','Break it into tasks, tick them off,','and unlock the reward you picked. 🎁']): b+=t(195,502+i*22,l,15,500,C['ts'],'middle')
-b+=btn(48,590,294,'Create your first goal','primary',56,'plus')
-b+=r(24,676,342,64,18,C['surface'])+t(44,703,'💡 Tip',13,800,C['gold'])+t(44,724,'Start small: “Drink 2L of water today” counts!',13,600,C['ts'])
-S['05b-home-empty']=phone(b,nav='Home')
+# 05b Home empty state lives in social.py (pet-focused)
 # 06 Goals overview
 b=h(24,100,'My Goals',30,C['tp'],'start',700)+r(278,70,44,44,14,C['surface'])+ic('search',288,80,24)+r(326,70,44,44,14,C['surface'])+ic('sort',336,80,24)
 x=24

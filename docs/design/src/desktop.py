@@ -21,30 +21,7 @@ def topbar_d(title,sub=None):
     s+=r(1312,44,88,44,22,C['surface'])+f'<circle cx="1334" cy="66" r="16" fill="url(#vio)"/>'+h(1334,72,'B',15,'#fff','middle',700)+t(1360,71,'EN',13,800,C['ts'])
     return s
 D={}
-# Home
-b=sidebar('Home')+topbar_d('Good evening, Bálint! 👋','Monday, 30 November · “Small steps, big wins.”')
-b+=f'<rect x="300" y="124" width="520" height="200" rx="28" fill="url(#vio)" filter="url(#sh)"/>'+confetti(620,140,120,60,8,4)
-b+=t(332,168,"TODAY'S PROGRESS",12,800,'#EDE9FE',extra='letter-spacing="1"')+h(332,226,'3 / 5 tasks',44,'#fff','start',700)+t(332,256,'Two more and today is a perfect day ✨',15,600,'#F5F3FF')
-b+=r(332,276,150,30,15,'#ffffff',extra='fill-opacity="0.18"')+t(407,296,'+2 to perfect day',12.5,800,'#fff','middle')
-b+=ring(722,224,66,0.6,C['greenl'],14,'#ffffff',0.22,True,26)
-for i,(e,v,l,col) in enumerate([('🔥','7','day streak',C['gold']),('🎯','3','active goals',C['viol']),('🏆','12','achievements',C['greenl'])]):
-    x=844+i*190; b+=r(x,124,174,200,28,C['surface'])+t(x+24,176,e,30)+h(x+24,250,v,40,C['tp'],'start',700)+t(x+24,278,l,14,700,C['tm'])+r(x+24,296,126,6,3,col,extra='fill-opacity="0.5"')
-# tasks
-b+=h(300,376,"Today's tasks",22,C['tp'],'start',600)+t(820,376,'View all',14,800,C['viol'],'end')
-tasks=[('Morning 5k run','Run a half marathon','07:00','High',True),('Read chapter 4','Learn Spanish basics','Today 20:00','Medium',False),('Pay electricity bill','Home admin','Today','High',False),('Stretch for 10 minutes','Run a half marathon','Today','Low',True),('Duolingo lesson','Learn Spanish basics','Today','Low',True)]
-for i,(n,g,d,p,dn) in enumerate(tasks):
-    b+=task(300,396+i*78,520,n,g,d,p,dn,68)
-# right column
-b+=h(844,376,'Upcoming deadlines',22,C['tp'],'start',600)
-for i,(dd,mm,n,g,col) in enumerate([('02','DEC','Submit Q4 report','Career',C['red']),('05','DEC','Book a dentist visit','Health',C['orange']),('12','DEC','Buy running shoes','Run a half marathon',C['sky'])]):
-    y=396+i*72; b+=r(844,y,556,62,18,C['surface'])+r(860,y+10,42,42,12,col,extra='fill-opacity="0.16"')+h(881,y+31,dd,16,col,'middle',700)+t(881,y+46,mm,9.5,800,col,'middle')
-    b+=t(918,y+28,n,15,700,C['tp'])+t(918,y+48,g,12.5,700,C['viol'])+ic('chevron',1364,y+19,24,C['tm'])
-b+=h(844,644,'Active goals',22,C['tp'],'start',600)+t(1400,644,'See all',14,800,C['viol'],'end')
-for i,(e,n,pct,due,gr) in enumerate([('🏃','Run a half marathon',0.68,'104 days left','vioh'),('🇪🇸','Learn Spanish basics',0.35,'3 days left','gold')]):
-    x=844+i*286; b+=r(x,664,270,200,24,C['surface'])+r(x+20,x*0+684,44,44,14,C['elev'])+t(x+42,714,e,22,400,C['tp'],'middle')
-    b+=ring(x+206,722,34,pct,C['greenl'] if i==0 else C['gold'],8,'#ffffff',0.1,True,15)
-    b+=h(x+20,790,n,17,C['tp'],'start',600)+t(x+20,812,due,13,700,C['tm'])+bar(x+20,832,230,pct,gr,8)
-D['01-desktop-home']=desktop(b)
+# Home lives in social.py (pet-focused)
 # Goals
 b=sidebar('My Goals')+topbar_d('My Goals','4 active · 1 overdue · 3 completed')
 x=300
