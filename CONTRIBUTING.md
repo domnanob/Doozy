@@ -4,7 +4,7 @@ Every change starts from a ticket (a GitHub issue) and reaches `main` through a 
 
 ## The flow
 
-1. **Pick a ticket** from the current milestone in [Issues](https://github.com/domnanob/doozy/issues) (milestones M0 to M5 follow the development plan). No ticket yet? Create one with the *Feature or task* or *Bug* template.
+1. **Pick a ticket** from the current milestone in [Issues](https://github.com/domnanob/doozy/issues) (milestones M0 to M7 follow the development plan). No ticket yet? Create one with the *Feature or task* or *Bug* template.
 2. **Branch from `main`**, named after the ticket number and a short name:
    ```sh
    git switch main && git pull
