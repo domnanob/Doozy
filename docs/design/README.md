@@ -71,8 +71,8 @@ The second wave of MVP screens: the pet on Home, friends, shared goals, versus c
 
 ### Design notes
 
-- **Home is the pet's room.** The pet sits in the middle and reacts to your tasks: the room is warm and full of confetti when it's happy, and dark and rainy when it's sad. Paw prints under it count today's tasks, side buttons open Cheers from friends, Rewards, the trophy Shelf and Style (customisation, coming later), and today's next tasks sit in a sheet at the bottom.
-- **The pet** is drawn from shapes in `src/social.py` (fox, cat, dog, panda, bunny × happy, okay, sad, sick), so a designer can replace it with real illustrations later without changing the layouts.
+- **Home is the pet's room.** The pet sits in the middle and reacts to your tasks: the room is warm and full of confetti when it's happy, and dark and rainy when it's sad. Checks under it count today's tasks, side buttons open Cheers from friends, Rewards, the trophy Shelf and Style (customisation, coming later), and today's next tasks sit in a sheet at the bottom.
+- **The pet** is drawn from shapes in `src/social.py` (corgi, fox, cat, dog, panda, bunny × happy, okay, sad, sick; the corgi is the example pet), so a designer can replace it with real illustrations later without changing the layouts.
 - **"Everyone" tasks** show one avatar per member with a green dot when that person has ticked it. Assigned tasks show a single checkbox and an assignee pill.
 - **Gold always means reward**, also for shared rewards and versus prizes. **Pink marks friends' actions** (invites, dares, the rival in a versus).
 - **Versus and dare tasks are locked** once the challenge starts, and the screens say so.

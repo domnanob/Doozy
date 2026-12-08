@@ -74,6 +74,7 @@ Enum friendship_status {
 }
 
 Enum pet_type {
+  corgi
   cat
   dog
   fox
